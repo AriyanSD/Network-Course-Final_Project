@@ -1,0 +1,115 @@
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname Router
+!
+!
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+!
+license udi pid CISCO2811/K9 sn FTX1017O445-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface FastEthernet0/0
+ ip address 10.0.6.2 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 TEST
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/1
+ ip address 10.0.13.1 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 TEST
+ ip access-group 101 out
+ ip nat outside
+ duplex auto
+ speed auto
+!
+interface Ethernet1/0
+ ip address 10.0.7.1 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 TEST
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface Ethernet1/1
+ no ip address
+ duplex auto
+ speed auto
+!
+interface Ethernet1/2
+ no ip address
+ duplex auto
+ speed auto
+!
+interface Ethernet1/3
+ no ip address
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ log-adjacency-changes
+ network 10.0.0.0 0.255.255.255 area 0
+ network 172.16.0.0 0.0.255.255 area 0
+ default-information originate
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.0.13.2 
+ip route 172.16.192.0 255.255.255.0 10.0.7.2 
+!
+ip flow-export version 9
+!
+!
+access-list 101 permit ip 172.16.128.0 0.0.63.255 any
+access-list 101 deny ip any any
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+end
+

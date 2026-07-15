@@ -1,0 +1,122 @@
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname Router
+!
+!
+!
+!
+!
+ip dhcp pool VLAN30
+ network 172.16.128.0 255.255.192.0
+ default-router 172.16.128.1
+ dns-server 172.20.0.2
+ip dhcp pool VLAN40
+ network 172.16.192.0 255.255.192.0
+ default-router 172.16.192.1
+ dns-server 172.20.0.2
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+!
+license udi pid CISCO2811/K9 sn FTX1017FWS5-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface FastEthernet0/0
+ ip address 10.0.11.2 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 TEST
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/1
+ ip address 10.0.12.2 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 TEST
+ duplex auto
+ speed auto
+!
+interface Ethernet1/0
+ ip address 10.0.22.2 255.255.255.0
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 TEST
+ duplex auto
+ speed auto
+!
+interface Ethernet1/0.30
+ encapsulation dot1Q 30
+ ip address 172.16.128.1 255.255.192.0
+!
+interface Ethernet1/0.40
+ encapsulation dot1Q 40
+ ip address 172.16.192.1 255.255.192.0
+!
+interface Ethernet1/1
+ no ip address
+ duplex auto
+ speed auto
+!
+interface Ethernet1/2
+ no ip address
+ duplex auto
+ speed auto
+!
+interface Ethernet1/3
+ no ip address
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ log-adjacency-changes
+ network 10.0.0.0 0.255.255.255 area 0
+ network 172.16.0.0 0.0.255.255 area 0
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+end
+
