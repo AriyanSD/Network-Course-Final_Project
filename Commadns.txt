@@ -32,23 +32,26 @@ switchport trunk allowed vlan 10,20
 
 
 ! On switch ports connected to clients
-! On switch ports connected to clients
+! (port must be in access mode, otherwise "switchport port-security" is rejected)
 !SW1
 conf t
 interface fa0/3
+switchport mode access
 switchport port-security
-switchport port-security mac-address sticky   
+switchport port-security mac-address sticky
 switchport port-security violation shutdown
 exit
 
 !SW2
 interface fa0/3
+switchport mode access
 switchport port-security
 switchport port-security mac-address sticky
 switchport port-security violation restrict
 exit
 !Sw5
 interface fa0/3
+switchport mode access
 switchport port-security
 switchport port-security mac-address sticky
 switchport port-security violation protect
@@ -63,7 +66,7 @@ exit
 en 
 conf t
 int range fa0/0-1
-no shut down
+no shutdown
 exit
 int range Ethernet1/0-3
 no shutdown
@@ -82,15 +85,8 @@ interface range FastEthernet0/1-3
 
 
 ! On R10
-??????????
+! (routers have no SVIs - inter-VLAN routing must use dot1Q subinterfaces)
 conf t
-interface vlan10
-ip address 172.16.0.1 255.255.192.0
-exit
-interface vlan20
-ip address 172.16.64.1 255.255.192.0
-exit
-????????????
 interface fa0/0.10
   encapsulation dot1Q 10
   ip address 172.16.0.1 255.255.192.0
@@ -103,29 +99,30 @@ interface fa0/0.20
 
 ! On R9
 conf t
-interface vlan30
-ip address 172.16.128.1 255.255.192.0
-exit
-interface vlan40
-ip address 172.16.192.1 255.255.192.0
-exit
-
+interface eth1/0.30
   encapsulation dot1Q 30
+  ip address 172.16.128.1 255.255.192.0
+exit
+interface eth1/0.40
+  encapsulation dot1Q 40
+  ip address 172.16.192.1 255.255.192.0
+exit
 
 
 
 ! On R10
+! (DNS server is 172.20.0.2 behind R5 - not 172.16.0.2)
 conf t
 ip dhcp pool VLAN10
 network 172.16.0.0 255.255.192.0
 default-router 172.16.0.1
-dns-server 172.16.0.2
+dns-server 172.20.0.2
 exit
 
 ip dhcp pool VLAN20
 network 172.16.64.0 255.255.192.0
 default-router 172.16.64.1
-dns-server 172.16.0.2
+dns-server 172.20.0.2
 exit
 
 ! On R9
@@ -133,13 +130,13 @@ conf t
 ip dhcp pool VLAN30
 network 172.16.128.0 255.255.192.0
 default-router 172.16.128.1
-dns-server 172.16.0.2
+dns-server 172.20.0.2
 exit
 
 ip dhcp pool VLAN40
 network 172.16.192.0 255.255.192.0
 default-router 172.16.192.1
-dns-server 172.16.0.2
+dns-server 172.20.0.2
 exit
 
 
@@ -265,12 +262,17 @@ ip nat inside source list 101 interface fa0/1 overload
 
 
 Router(config)#int fa0/0
-Router(config-if)#ip nat in
-Router(config-if)#ip nat inside 
+Router(config-if)#ip nat inside
 Router(config-if)#exit
 Router(config)#int eth1/0
-Router(config-if)#ip nat in
-Router(config-if)#ip nat inside 
-int fa 0/1 
-ip nat out
-ip access-group 101 out
+Router(config-if)#ip nat inside
+Router(config-if)#exit
+int fa0/1
+ip nat outside
+
+! NOTE: do NOT apply "ip access-group 101 out" on fa0/1.
+! ACL 101 matches pre-NAT inside addresses, but an outbound ACL on the
+! outside interface is checked AFTER translation (source is already the
+! NAT'd 10.0.13.x address), so it would drop ALL translated traffic.
+! The ACL's only job here is to select which sources get NATed via the
+! "ip nat inside source list 101" statement above.
